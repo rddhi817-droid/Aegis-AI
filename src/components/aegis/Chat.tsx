@@ -5,7 +5,7 @@ import { runChat } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Loader2, Send, User, Bot } from 'lucide-react';
+import { Loader2, Send, User, Bot, Mic, MicOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -14,24 +14,83 @@ interface Message {
   content: string;
 }
 
+// Check for SpeechRecognition API
+const SpeechRecognition =
+  (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition));
+
 export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
 
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim()) return;
+  useEffect(() => {
+    if (!SpeechRecognition) {
+      return;
+    }
 
-    const userMessage: Message = { role: 'user', content: input };
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setInput(transcript);
+      handleSendMessage(null, transcript);
+    };
+
+    recognition.onerror = (event) => {
+      console.error('Speech recognition error:', event.error);
+      toast({
+        title: 'Voice Error',
+        description: 'Could not recognize speech. Please try again.',
+        variant: 'destructive',
+      });
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+    
+    recognitionRef.current = recognition;
+  }, [toast]);
+  
+
+  const handleToggleListening = () => {
+    if (!SpeechRecognition) {
+      toast({
+        title: 'Unsupported Browser',
+        description: 'Your browser does not support voice input.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current?.stop();
+    } else {
+      recognitionRef.current?.start();
+    }
+    setIsListening(!isListening);
+  };
+
+  const handleSendMessage = async (e?: React.FormEvent, voiceInput?: string) => {
+    if (e) e.preventDefault();
+    const currentInput = voiceInput || input;
+    if (!currentInput.trim()) return;
+
+    const userMessage: Message = { role: 'user', content: currentInput };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
 
     try {
-      const assistantResponse = await runChat(input);
+      const assistantResponse = await runChat(currentInput);
       const assistantMessage: Message = { role: 'assistant', content: assistantResponse };
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
@@ -50,12 +109,13 @@ export default function Chat() {
 
   useEffect(() => {
     if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
+      const viewport = scrollAreaRef.current.querySelector('div');
+      if (viewport) {
+        viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' });
+      }
     }
   }, [messages]);
+  
 
   return (
     <div className="flex flex-col h-[400px]">
@@ -108,11 +168,15 @@ export default function Chat() {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask Aegis AI anything..."
+            placeholder={isListening ? "Listening..." : "Ask Aegis AI anything..."}
             className="flex-1"
-            disabled={isLoading}
+            disabled={isLoading || isListening}
           />
-          <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
+          <Button type="button" size="icon" variant={isListening ? "destructive" : "outline"} onClick={handleToggleListening} disabled={isLoading}>
+            {isListening ? <MicOff /> : <Mic />}
+            <span className="sr-only">{isListening ? 'Stop listening' : 'Start listening'}</span>
+          </Button>
+          <Button type="submit" size="icon" disabled={isLoading || isListening || !input.trim()}>
             {isLoading ? <Loader2 className="animate-spin" /> : <Send />}
             <span className="sr-only">Send</span>
           </Button>
