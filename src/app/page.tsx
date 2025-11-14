@@ -14,6 +14,8 @@ import ThreatParticles from "@/components/aegis/ThreatParticles";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import type { AnomalyDataPoint, AttackType, Threat } from "@/lib/types";
+import AuthGuard from "@/components/aegis/AuthGuard";
+
 
 // Function to generate some initial "normal" data
 const generateInitialData = (): AnomalyDataPoint[] => {
@@ -29,7 +31,7 @@ const generateInitialData = (): AnomalyDataPoint[] => {
   return data;
 };
 
-export default function AegisAiDashboard() {
+function AegisAiDashboard() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [showParticles, setShowParticles] = React.useState(false);
   const [threatHistory, setThreatHistory] = React.useState<Threat[]>([]);
@@ -133,3 +135,13 @@ export default function AegisAiDashboard() {
     </>
   );
 }
+
+
+export default function AegisAiDashboardPage() {
+  return (
+    <AuthGuard>
+      <AegisAiDashboard />
+    </AuthGuard>
+  );
+}
+
