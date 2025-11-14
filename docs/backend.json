@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account for the Aegis AI application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user account."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's chosen username for login."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date and time when the user registered.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "registrationDate"
+      ]
+    },
+    "LoginSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LoginSession",
+      "type": "object",
+      "description": "Represents a login session for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the login session."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N LoginSession)"
+        },
+        "loginTime": {
+          "type": "string",
+          "description": "The date and time when the user logged in.",
+          "format": "date-time"
+        },
+        "logoutTime": {
+          "type": "string",
+          "description": "The date and time when the user logged out. Null if the session is still active.",
+          "format": "date-time"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "The IP address from which the user logged in."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "loginTime",
+        "ipAddress"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user account information. The userId is used to identify the user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/login_sessions/{sessionId}",
+        "definition": {
+          "entityName": "LoginSession",
+          "schema": {
+            "$ref": "#/backend/entities/LoginSession"
+          },
+          "description": "Stores login session information for a user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier for the login session."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to securely manage user data and login sessions for the Aegis AI application. It follows the principles of Authorization Independence, Structural Segregation, and Access Modeling to ensure data integrity and simplified security rules.\n\n*   **Authorization Independence**: Achieved by avoiding `get()` calls in security rules. Since the LoginSession collection needs to be accessed based on the user, the `userId` attribute (denormalized authorization field) within the `/users/{userId}/login_sessions/{sessionId}` path ensures that we can validate access based on the requesting user's ID without needing to fetch parent user data.\n\n*   **Structural Segregation**: The `/users/{userId}/login_sessions/{sessionId}` path structure ensures that login session data is segregated by user. This means all documents within a collection share the same access control requirements, streamlining security rules.\n\n*   **Access Modeling**: The structure utilizes path-based ownership for private user data. Login sessions are nested under the user document to reflect the `User 1:N LoginSession` relationship, providing a straightforward and secure way to manage access control based on user ownership."
+  }
+}
