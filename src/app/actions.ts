@@ -2,6 +2,8 @@
 
 import { generateAttackSimulation, GenerateAttackSimulationInput } from '@/ai/flows/generate-attack-simulation';
 import { explainThreatClassification, ExplainThreatClassificationInput } from '@/ai/flows/explain-threat-classification';
+import { chat, ChatInput } from '@/ai/flows/chat-flow';
+
 
 export async function runAttackSimulation(input: GenerateAttackSimulationInput) {
   // Add a delay to make the simulation feel more realistic
@@ -24,5 +26,15 @@ export async function getThreatExplanation(input: ExplainThreatClassificationInp
   } catch (error) {
     console.error('Error in explainThreatClassification:', error);
     throw new Error('Failed to get threat explanation.');
+  }
+}
+
+export async function runChat(input: ChatInput) {
+  try {
+    const result = await chat(input);
+    return result;
+  } catch (error) {
+    console.error('Error in chat flow:', error);
+    throw new Error('Failed to get chat response.');
   }
 }
