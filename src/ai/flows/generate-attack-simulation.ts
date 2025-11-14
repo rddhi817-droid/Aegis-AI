@@ -72,7 +72,10 @@ const generateAttackSimulationFlow = ai.defineFlow(
     outputSchema: GenerateAttackSimulationOutputSchema,
   },
   async input => {
-    const {output} = await generateAttackSimulationPrompt(input);
+    const { output } = await ai.generate({
+      prompt: generateAttackSimulationPrompt,
+      input,
+    });
     return output!;
   }
 );
