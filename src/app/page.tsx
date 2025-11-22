@@ -72,7 +72,7 @@ function AegisAiDashboard() {
       toast({
         title: `${detectionMethod} Detection`,
         description: `Detected ${attackType} activity.`,
-        variant: ['DoS', 'Brute Force', 'Botnet'].includes(attackType) ? "destructive" : "default",
+        variant: ['DoS', 'Brute Force', 'Botnet', 'Unknown'].includes(attackType) ? "destructive" : "default",
       });
       
     } catch (error) {
