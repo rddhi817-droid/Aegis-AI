@@ -2,6 +2,7 @@
 
 import { generateAttackSimulation, GenerateAttackSimulationInput } from '@/ai/flows/generate-attack-simulation';
 import { explainThreatClassification, ExplainThreatClassificationInput } from '@/ai/flows/explain-threat-classification';
+import { predictThreats, PredictThreatsInput } from '@/ai/flows/predict-threats';
 
 
 export async function runAttackSimulation(input: GenerateAttackSimulationInput) {
@@ -25,5 +26,15 @@ export async function getThreatExplanation(input: ExplainThreatClassificationInp
   } catch (error) {
     console.error('Error in explainThreatClassification:', error);
     throw new Error('Failed to get threat explanation.');
+  }
+}
+
+export async function getThreatPredictions(input: PredictThreatsInput) {
+  try {
+    const result = await predictThreats(input);
+    return result;
+  } catch (error) {
+    console.error('Error in predictThreats:', error);
+    throw new Error('Failed to get threat predictions.');
   }
 }

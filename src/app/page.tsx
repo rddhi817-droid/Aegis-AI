@@ -11,6 +11,7 @@ import StatusHeatmap from "@/components/aegis/StatusHeatmap";
 import ThreatHistory from "@/components/aegis/ThreatHistory";
 import ThreatMeter from "@/components/aegis/ThreatMeter";
 import ThreatParticles from "@/components/aegis/ThreatParticles";
+import ThreatPrediction from "@/components/aegis/ThreatPrediction";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import type { AnomalyDataPoint, AttackType, Threat, DetectionMethod } from "@/lib/types";
@@ -163,8 +164,8 @@ function AegisAiDashboard() {
                <StatusHeatmap threat={latestThreat} />
             </Card>
           </div>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-7">
-            <Card className="lg:col-span-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Card className="lg:col-span-1">
               <CardHeader>
                 <CardTitle>Live Anomaly Scores</CardTitle>
                  <CardDescription>Updates every 5 seconds</CardDescription>
@@ -173,15 +174,26 @@ function AegisAiDashboard() {
                 <AnomalyGraph data={anomalyHistory} />
               </CardContent>
             </Card>
-            <Card className="lg:col-span-3">
-              <CardHeader>
-                <CardTitle>Threat History Log</CardTitle>
-                <CardDescription>Last 10 detected events. Click ✨ for AI insight.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ThreatHistory threats={threatHistory} onInsightClick={setCurrentInsight} />
-              </CardContent>
-            </Card>
+             <div className="grid gap-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Threat Prediction</CardTitle>
+                  <CardDescription>AI-powered forecast of potential future threats.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ThreatPrediction threatHistory={threatHistory} />
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Threat History Log</CardTitle>
+                  <CardDescription>Last 10 detected events. Click ✨ for AI insight.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ThreatHistory threats={threatHistory} onInsightClick={setCurrentInsight} />
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </main>
       </div>
