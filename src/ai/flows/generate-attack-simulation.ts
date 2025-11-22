@@ -46,7 +46,7 @@ export async function generateAttackSimulation(
   return generateAttackSimulationFlow(input);
 }
 
-const generateAttackSimulationPrompt = ai.definePrompt({
+const prompt = ai.definePrompt({
   name: 'generateAttackSimulationPrompt',
   input: {schema: GenerateAttackSimulationInputSchema},
   output: {schema: GenerateAttackSimulationOutputSchema},
@@ -72,10 +72,7 @@ const generateAttackSimulationFlow = ai.defineFlow(
     outputSchema: GenerateAttackSimulationOutputSchema,
   },
   async input => {
-    const { output } = await ai.generate({
-      prompt: generateAttackSimulationPrompt,
-      input,
-    });
+    const {output} = await prompt(input);
     return output!;
   }
 );
