@@ -1,10 +1,11 @@
-import { Bot, CloudLightning, KeyRound, ScanLine, ShieldQuestion, Sparkles } from "lucide-react";
-import type { AttackType, Threat } from "@/lib/types";
+import { Bot, CloudLightning, KeyRound, ScanLine, ShieldQuestion, Sparkles, BrainCircuit } from "lucide-react";
+import type { AttackType, DetectionMethod, Threat } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 const ICONS: Record<AttackType, React.ElementType> = {
     'Normal': ShieldQuestion,
@@ -12,6 +13,7 @@ const ICONS: Record<AttackType, React.ElementType> = {
     'Port Scan': ScanLine,
     'Brute Force': KeyRound,
     'Botnet': Bot,
+    'Unknown': BrainCircuit,
 };
 
 const getStatusColor = (type: AttackType) => {
@@ -19,6 +21,7 @@ const getStatusColor = (type: AttackType) => {
         case "DoS":
         case "Brute Force":
         case "Botnet":
+        case "Unknown":
             return "text-destructive";
         case "Port Scan":
             return "text-chart-4";
@@ -31,6 +34,13 @@ interface ThreatHistoryProps {
   threats: Threat[];
   onInsightClick: (threat: Threat) => void;
 }
+
+const DetectionMethodBadge = ({ method }: { method: DetectionMethod }) => {
+    if (method === 'None') return null;
+
+    const variant = method === 'AI Anomaly' ? 'destructive' : 'secondary';
+    return <Badge variant={variant} className="text-xs">{method}</Badge>
+};
 
 export default function ThreatHistory({ threats, onInsightClick }: ThreatHistoryProps) {
   if (threats.length === 0) {
@@ -49,6 +59,7 @@ export default function ThreatHistory({ threats, onInsightClick }: ThreatHistory
             <TableRow>
               <TableHead className="w-[50px]">Type</TableHead>
               <TableHead>Score</TableHead>
+              <TableHead>Method</TableHead>
               <TableHead>Time</TableHead>
               <TableHead className="text-right">Action</TableHead>
             </TableRow>
@@ -70,6 +81,9 @@ export default function ThreatHistory({ threats, onInsightClick }: ThreatHistory
                   </TableCell>
                   <TableCell className={cn("font-semibold", getStatusColor(threat.type))}>
                     {threat.anomalyScore}
+                  </TableCell>
+                  <TableCell>
+                    <DetectionMethodBadge method={threat.detectionMethod} />
                   </TableCell>
                   <TableCell className="text-muted-foreground">{threat.timestamp}</TableCell>
                   <TableCell className="text-right">

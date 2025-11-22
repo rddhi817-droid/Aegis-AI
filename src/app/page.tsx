@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -13,7 +14,7 @@ import ThreatParticles from "@/components/aegis/ThreatParticles";
 import Chat from "@/components/aegis/Chat";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import type { AnomalyDataPoint, AttackType, Threat } from "@/lib/types";
+import type { AnomalyDataPoint, AttackType, Threat, DetectionMethod } from "@/lib/types";
 import AuthGuard from "@/components/aegis/AuthGuard";
 import { useInterval } from "@/hooks/use-interval";
 import { ShieldCheck, Loader2 } from "lucide-react";
@@ -33,7 +34,7 @@ const generateInitialData = (): AnomalyDataPoint[] => {
   return data;
 };
 
-const attackTypes: AttackType[] = ['DoS', 'Port Scan', 'Brute Force', 'Botnet'];
+const attackTypes: AttackType[] = ['DoS', 'Port Scan', 'Brute Force', 'Botnet', 'Unknown'];
 
 function AegisAiDashboard() {
   const [isSimulating, setIsSimulating] = React.useState(true);
@@ -46,17 +47,32 @@ function AegisAiDashboard() {
 
   const handleSimulation = async (values: GenerateAttackSimulationInput) => {
     setShowParticles(true);
+    let detectionMethod: DetectionMethod = 'Signature';
+    let attackType = values.attackType;
+    
+    // If the attack is 'Unknown', it's an anomaly that requires AI analysis.
+    if (attackType === 'Unknown') {
+        detectionMethod = 'AI Anomaly';
+    }
+
     try {
       const result = await runAttackSimulation(values);
-      const newThreat = createThreatFromResult(result, values.attackType as AttackType);
+      // For unknown attacks, the AI might classify it as a known type in its explanation.
+      // We will trust the AI's classification for the purpose of the simulation.
+      if (attackType === 'Unknown') {
+        const classifiedType = ['DoS', 'Port Scan', 'Brute Force', 'Botnet'].find(t => result.explanation.toLowerCase().includes(t.toLowerCase()));
+        attackType = (classifiedType as AttackType) || 'Unknown';
+      }
+
+      const newThreat = createThreatFromResult(result, attackType, detectionMethod);
 
       setThreatHistory(prev => [newThreat, ...prev].slice(0, 10));
       setAnomalyHistory(prev => [...prev.slice(-9), { time: newThreat.timestamp, score: newThreat.anomalyScore }]);
 
       toast({
-        title: "Threat Detected!",
-        description: `Simulated ${values.attackType} attack is being analyzed.`,
-        variant: values.attackType === 'Port Scan' ? "default" : "destructive",
+        title: `${detectionMethod} Detection`,
+        description: `Detected ${attackType} activity.`,
+        variant: ['DoS', 'Brute Force', 'Botnet'].includes(attackType) ? "destructive" : "default",
       });
       
     } catch (error) {
@@ -83,8 +99,8 @@ function AegisAiDashboard() {
   useInterval(() => {
     if (!isSimulating) return;
 
-    // 15% chance to trigger a simulated attack
-    if (Math.random() < 0.15) {
+    // 20% chance to trigger a simulated event
+    if (Math.random() < 0.20) {
       const randomAttack = attackTypes[Math.floor(Math.random() * attackTypes.length)];
       const simulationInput: GenerateAttackSimulationInput = {
         attackType: randomAttack,
@@ -97,13 +113,14 @@ function AegisAiDashboard() {
     }
   }, 5000);
 
-  const createThreatFromResult = (result: { trafficPattern: string; explanation: string; }, attackType: AttackType): Threat => {
+  const createThreatFromResult = (result: { trafficPattern: string; explanation: string; }, attackType: AttackType, detectionMethod: DetectionMethod): Threat => {
     let score;
     switch(attackType) {
       case 'DoS': score = Math.floor(Math.random() * 10) + 90; break;
       case 'Brute Force': score = Math.floor(Math.random() * 15) + 80; break;
       case 'Botnet': score = Math.floor(Math.random() * 15) + 85; break;
       case 'Port Scan': score = Math.floor(Math.random() * 20) + 40; break;
+      case 'Unknown': score = Math.floor(Math.random() * 25) + 75; break; // High score for unknowns
       default: score = Math.floor(Math.random() * 10);
     }
     return {
@@ -112,10 +129,11 @@ function AegisAiDashboard() {
       anomalyScore: score,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       trafficData: result.trafficPattern,
+      detectionMethod,
     };
   };
 
-  const latestThreat = threatHistory[0] ?? { type: 'Normal', anomalyScore: anomalyHistory[anomalyHistory.length-1]?.score ?? 5, trafficData: 'Normal traffic patterns observed.'};
+  const latestThreat = threatHistory[0] ?? { type: 'Normal', anomalyScore: anomalyHistory[anomalyHistory.length-1]?.score ?? 5, trafficData: 'Normal traffic patterns observed.', detectionMethod: 'None'};
 
   return (
     <>
@@ -135,7 +153,7 @@ function AegisAiDashboard() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Aegis AI is continuously analyzing simulated network traffic for threats. Anomalies will be flagged and logged automatically.
+                  Aegis AI is using a hybrid model: signature-based rules for known threats and AI anomaly detection for novel attacks.
                 </p>
               </CardContent>
             </Card>
@@ -159,7 +177,7 @@ function AegisAiDashboard() {
             <Card className="lg:col-span-3">
               <CardHeader>
                 <CardTitle>Threat History Log</CardTitle>
-                <CardDescription>Last 10 detected threats</CardDescription>
+                <CardDescription>Last 10 detected events. Click ✨ for AI insight.</CardDescription>
               </CardHeader>
               <CardContent>
                 <ThreatHistory threats={threatHistory} onInsightClick={setCurrentInsight} />

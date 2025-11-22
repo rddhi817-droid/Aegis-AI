@@ -1,4 +1,5 @@
-export type AttackType = 'DoS' | 'Port Scan' | 'Brute Force' | 'Botnet' | 'Normal';
+export type AttackType = 'DoS' | 'Port Scan' | 'Brute Force' | 'Botnet' | 'Unknown' | 'Normal';
+export type DetectionMethod = 'Signature' | 'AI Anomaly' | 'None';
 
 export type Threat = {
   id: string;
@@ -6,6 +7,7 @@ export type Threat = {
   anomalyScore: number;
   timestamp: string;
   trafficData: string;
+  detectionMethod: DetectionMethod;
 };
 
 export type AnomalyDataPoint = {
