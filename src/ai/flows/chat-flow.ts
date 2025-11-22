@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {MessageData} from 'genkit/model';
 
 const MessageSchema = z.object({
   role: z.enum(['user', 'model']),
@@ -37,11 +38,19 @@ const chatFlow = ai.defineFlow(
     outputSchema: ChatOutputSchema,
   },
   async (input) => {
+    // Construct the full prompt including history
+    const fullPrompt: MessageData[] = [
+      ...input.history,
+      { role: 'user', content: input.prompt },
+    ];
+    
     const { output } = await ai.generate({
       model: 'gemini-pro',
-      prompt: input.prompt,
-      history: input.history,
+      prompt: {
+        messages: fullPrompt,
+      },
     });
+
     return output!;
   }
 );
