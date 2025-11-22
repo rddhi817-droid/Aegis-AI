@@ -11,7 +11,6 @@ import StatusHeatmap from "@/components/aegis/StatusHeatmap";
 import ThreatHistory from "@/components/aegis/ThreatHistory";
 import ThreatMeter from "@/components/aegis/ThreatMeter";
 import ThreatParticles from "@/components/aegis/ThreatParticles";
-import Chat from "@/components/aegis/Chat";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import type { AnomalyDataPoint, AttackType, Threat, DetectionMethod } from "@/lib/types";
@@ -184,14 +183,6 @@ function AegisAiDashboard() {
               </CardContent>
             </Card>
           </div>
-           <Card>
-            <CardHeader>
-              <CardTitle>Chat with Aegis AI</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Chat />
-            </CardContent>
-          </Card>
         </main>
       </div>
       <AiInsightDialog threat={currentInsight} onOpenChange={() => setCurrentInsight(null)} />
