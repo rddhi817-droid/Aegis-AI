@@ -18,6 +18,7 @@ import type { AnomalyDataPoint, AttackType, Threat, DetectionMethod } from "@/li
 import AuthGuard from "@/components/aegis/AuthGuard";
 import { useInterval } from "@/hooks/use-interval";
 import { ShieldCheck, Loader2 } from "lucide-react";
+import LiveAttackMap from "@/components/aegis/LiveAttackMap";
 
 
 // Function to generate some initial "normal" data
@@ -35,6 +36,15 @@ const generateInitialData = (): AnomalyDataPoint[] => {
 };
 
 const attackTypes: AttackType[] = ['DoS', 'Port Scan', 'Brute Force', 'Botnet', 'Unknown'];
+const locations = [
+  { name: 'N. America', x: 20, y: 35 },
+  { name: 'S. America', x: 30, y: 65 },
+  { name: 'Europe', x: 50, y: 30 },
+  { name: 'N. Asia', x: 75, y: 25 },
+  { name: 'S. Asia', x: 68, y: 55 },
+  { name: 'Oceania', x: 85, y: 70 },
+];
+
 
 function AegisAiDashboard() {
   const [isSimulating, setIsSimulating] = React.useState(true);
@@ -71,7 +81,7 @@ function AegisAiDashboard() {
 
       toast({
         title: `${detectionMethod} Detection`,
-        description: `Detected ${attackType} activity.`,
+        description: `Detected ${attackType} activity from ${newThreat.source?.name}.`,
         variant: ['DoS', 'Brute Force', 'Botnet', 'Unknown'].includes(attackType) ? "destructive" : "default",
       });
       
@@ -130,10 +140,11 @@ function AegisAiDashboard() {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       trafficData: result.trafficPattern,
       detectionMethod,
+      source: locations[Math.floor(Math.random() * locations.length)],
     };
   };
 
-  const latestThreat = threatHistory[0] ?? { type: 'Normal', anomalyScore: anomalyHistory[anomalyHistory.length-1]?.score ?? 5, trafficData: 'Normal traffic patterns observed.', detectionMethod: 'None'};
+  const latestThreat: Threat = threatHistory[0] ?? { type: 'Normal', anomalyScore: anomalyHistory[anomalyHistory.length-1]?.score ?? 5, trafficData: 'Normal traffic patterns observed.', detectionMethod: 'None', source: { name: 'N/A', x: 0, y: 0}};
 
   return (
     <>
@@ -141,7 +152,7 @@ function AegisAiDashboard() {
         {showParticles && <ThreatParticles />}
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
              <Card className="lg:col-span-1">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle>Real-Time Monitoring</CardTitle>
@@ -157,15 +168,15 @@ function AegisAiDashboard() {
                 </p>
               </CardContent>
             </Card>
-            <Card className="flex flex-col items-center justify-center p-6">
+            <Card className="flex flex-col items-center justify-center p-6 lg:col-span-1">
               <ThreatMeter score={latestThreat.anomalyScore} />
             </Card>
-            <Card>
+            <Card className="lg:col-span-2">
                <StatusHeatmap threat={latestThreat} />
             </Card>
           </div>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card className="lg:col-span-1">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+            <Card className="lg:col-span-1 xl:col-span-2">
               <CardHeader>
                 <CardTitle>Live Anomaly Scores</CardTitle>
                  <CardDescription>Updates every 5 seconds</CardDescription>
@@ -174,26 +185,37 @@ function AegisAiDashboard() {
                 <AnomalyGraph data={anomalyHistory} />
               </CardContent>
             </Card>
+            <Card className="lg:col-span-1 xl:col-span-1">
+                <CardHeader>
+                  <CardTitle>Live Attack Map</CardTitle>
+                  <CardDescription>Visualizing global threat origins.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <LiveAttackMap latestThreat={latestThreat} />
+                </CardContent>
+            </Card>
+          </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
              <div className="grid gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Threat Prediction</CardTitle>
-                  <CardDescription>AI-powered forecast of potential future threats.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ThreatPrediction threatHistory={threatHistory} />
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Threat History Log</CardTitle>
-                  <CardDescription>Last 10 detected events. Click ✨ for AI insight.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ThreatHistory threats={threatHistory} onInsightClick={setCurrentInsight} />
-                </CardContent>
-              </Card>
-            </div>
+               <Card>
+                 <CardHeader>
+                   <CardTitle>Threat Prediction</CardTitle>
+                   <CardDescription>AI-powered forecast of potential future threats.</CardDescription>
+                 </CardHeader>
+                 <CardContent>
+                   <ThreatPrediction threatHistory={threatHistory} />
+                 </CardContent>
+               </Card>
+             </div>
+             <Card>
+               <CardHeader>
+                 <CardTitle>Threat History Log</CardTitle>
+                 <CardDescription>Last 10 detected events. Click ✨ for AI insight.</CardDescription>
+               </CardHeader>
+               <CardContent>
+                 <ThreatHistory threats={threatHistory} onInsightClick={setCurrentInsight} />
+               </CardContent>
+             </Card>
           </div>
         </main>
       </div>

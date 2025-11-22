@@ -8,6 +8,11 @@ export type Threat = {
   timestamp: string;
   trafficData: string;
   detectionMethod: DetectionMethod;
+  source?: {
+    name: string;
+    x: number;
+    y: number;
+  };
 };
 
 export type AnomalyDataPoint = {
