@@ -10,15 +10,27 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const ChatInputSchema = z.string().describe('The user\'s message.');
+const ChatInputSchema = z.object({
+  prompt: z.string().describe("The user's message."),
+});
 export type ChatInput = z.infer<typeof ChatInputSchema>;
 
-const ChatOutputSchema = z.string().describe('The AI\'s response.');
+const ChatOutputSchema = z.string().describe("The AI's response.");
 export type ChatOutput = z.infer<typeof ChatOutputSchema>;
 
-export async function chat(input: ChatInput): Promise<ChatOutput> {
-  return chatFlow(input);
+export async function chat(prompt: string): Promise<ChatOutput> {
+  return chatFlow({ prompt });
 }
+
+const chatPrompt = ai.definePrompt({
+  name: 'chatPrompt',
+  input: { schema: ChatInputSchema },
+  output: { schema: ChatOutputSchema },
+  prompt: `You are a helpful security assistant named Aegis AI. Please respond to the following prompt:
+
+{{{prompt}}}`,
+});
+
 
 const chatFlow = ai.defineFlow(
   {
@@ -26,10 +38,8 @@ const chatFlow = ai.defineFlow(
     inputSchema: ChatInputSchema,
     outputSchema: ChatOutputSchema,
   },
-  async (prompt) => {
-    const { output } = await ai.generate({
-      prompt: `You are a helpful security assistant named Aegis AI. Please respond to the following prompt:\n\n${prompt}`,
-    });
+  async (input) => {
+    const { output } = await chatPrompt(input);
     return output!;
   }
 );

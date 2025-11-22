@@ -29,7 +29,7 @@ export async function getThreatExplanation(input: ExplainThreatClassificationInp
   }
 }
 
-export async function runChat(input: ChatInput) {
+export async function runChat(input: string) {
   try {
     const result = await chat(input);
     return result;
