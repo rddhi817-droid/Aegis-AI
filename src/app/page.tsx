@@ -6,16 +6,17 @@ import { runAttackSimulation } from "@/app/actions";
 import AiInsightDialog from "@/components/aegis/AiInsightDialog";
 import AnomalyGraph from "@/components/aegis/AnomalyGraph";
 import Header from "@/components/aegis/Header";
-import SimulationControls from "@/components/aegis/SimulationControls";
 import StatusHeatmap from "@/components/aegis/StatusHeatmap";
 import ThreatHistory from "@/components/aegis/ThreatHistory";
 import ThreatMeter from "@/components/aegis/ThreatMeter";
 import ThreatParticles from "@/components/aegis/ThreatParticles";
 import Chat from "@/components/aegis/Chat";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import type { AnomalyDataPoint, AttackType, Threat } from "@/lib/types";
 import AuthGuard from "@/components/aegis/AuthGuard";
+import { useInterval } from "@/hooks/use-interval";
+import { ShieldCheck, Loader2 } from "lucide-react";
 
 
 // Function to generate some initial "normal" data
@@ -23,17 +24,19 @@ const generateInitialData = (): AnomalyDataPoint[] => {
   const data = [];
   const now = new Date();
   for (let i = 10; i >= 0; i--) {
-    const time = new Date(now.getTime() - i * 60000);
+    const time = new Date(now.getTime() - i * 5000);
     data.push({
-      time: time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time: time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       score: Math.floor(Math.random() * 5) + 1, // Low scores for normal traffic
     });
   }
   return data;
 };
 
+const attackTypes: AttackType[] = ['DoS', 'Port Scan', 'Brute Force', 'Botnet'];
+
 function AegisAiDashboard() {
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [isSimulating, setIsSimulating] = React.useState(true);
   const [showParticles, setShowParticles] = React.useState(false);
   const [threatHistory, setThreatHistory] = React.useState<Threat[]>([]);
   const [anomalyHistory, setAnomalyHistory] = React.useState<AnomalyDataPoint[]>(generateInitialData());
@@ -42,7 +45,6 @@ function AegisAiDashboard() {
   const { toast } = useToast();
 
   const handleSimulation = async (values: GenerateAttackSimulationInput) => {
-    setIsLoading(true);
     setShowParticles(true);
     try {
       const result = await runAttackSimulation(values);
@@ -65,10 +67,35 @@ function AegisAiDashboard() {
         variant: "destructive",
       });
     } finally {
-      setIsLoading(false);
-      setTimeout(() => setShowParticles(false), 7000); // Particles last for 7 seconds
+      setTimeout(() => setShowParticles(false), 5000);
     }
   };
+  
+  const handleNormalEvent = () => {
+    const now = new Date();
+    const newPoint = {
+      time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      score: Math.floor(Math.random() * 5) + 1,
+    };
+    setAnomalyHistory(prev => [...prev.slice(-14), newPoint]);
+  };
+
+  useInterval(() => {
+    if (!isSimulating) return;
+
+    // 15% chance to trigger a simulated attack
+    if (Math.random() < 0.15) {
+      const randomAttack = attackTypes[Math.floor(Math.random() * attackTypes.length)];
+      const simulationInput: GenerateAttackSimulationInput = {
+        attackType: randomAttack,
+        intensity: ['low', 'medium', 'high'][Math.floor(Math.random() * 3)] as 'low'|'medium'|'high',
+        duration: ['short', 'medium', 'long'][Math.floor(Math.random() * 3)] as 'short'|'medium'|'long',
+      };
+      handleSimulation(simulationInput);
+    } else {
+      handleNormalEvent();
+    }
+  }, 5000);
 
   const createThreatFromResult = (result: { trafficPattern: string; explanation: string; }, attackType: AttackType): Threat => {
     let score;
@@ -83,7 +110,7 @@ function AegisAiDashboard() {
       id: new Date().toISOString(),
       type: attackType,
       anomalyScore: score,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       trafficData: result.trafficPattern,
     };
   };
@@ -97,12 +124,19 @@ function AegisAiDashboard() {
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Card className="lg:col-span-1">
-              <CardHeader>
-                <CardTitle>Live Attack Simulation</CardTitle>
+             <Card className="lg:col-span-1">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle>Real-Time Monitoring</CardTitle>
+                {isSimulating ? (
+                   <Loader2 className="h-5 w-5 text-primary animate-spin" />
+                ) : (
+                   <ShieldCheck className="h-5 w-5 text-green-500" />
+                )}
               </CardHeader>
               <CardContent>
-                <SimulationControls onSubmit={handleSimulation} isLoading={isLoading} />
+                <p className="text-sm text-muted-foreground">
+                  Aegis AI is continuously analyzing simulated network traffic for threats. Anomalies will be flagged and logged automatically.
+                </p>
               </CardContent>
             </Card>
             <Card className="flex flex-col items-center justify-center p-6">
@@ -115,7 +149,8 @@ function AegisAiDashboard() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-7">
             <Card className="lg:col-span-4">
               <CardHeader>
-                <CardTitle>Historical Anomaly Scores</CardTitle>
+                <CardTitle>Live Anomaly Scores</CardTitle>
+                 <CardDescription>Updates every 5 seconds</CardDescription>
               </CardHeader>
               <CardContent>
                 <AnomalyGraph data={anomalyHistory} />
@@ -124,6 +159,7 @@ function AegisAiDashboard() {
             <Card className="lg:col-span-3">
               <CardHeader>
                 <CardTitle>Threat History Log</CardTitle>
+                <CardDescription>Last 10 detected threats</CardDescription>
               </CardHeader>
               <CardContent>
                 <ThreatHistory threats={threatHistory} onInsightClick={setCurrentInsight} />

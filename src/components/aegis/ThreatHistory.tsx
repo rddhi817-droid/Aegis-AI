@@ -35,8 +35,8 @@ interface ThreatHistoryProps {
 export default function ThreatHistory({ threats, onInsightClick }: ThreatHistoryProps) {
   if (threats.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center text-center">
-        <p className="text-muted-foreground">No threats detected yet. <br/>Run a simulation to begin.</p>
+      <div className="flex h-[270px] items-center justify-center text-center">
+        <p className="text-muted-foreground">No threats detected yet. <br/>The system is monitoring in real-time.</p>
       </div>
     )
   }

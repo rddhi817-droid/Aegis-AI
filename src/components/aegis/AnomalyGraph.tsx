@@ -28,6 +28,7 @@ export default function AnomalyGraph({ data }: AnomalyGraphProps) {
             fontSize={12}
             tickLine={false}
             axisLine={false}
+            interval="preserveStartEnd"
           />
           <YAxis
             stroke="hsl(var(--muted-foreground))"
@@ -47,7 +48,7 @@ export default function AnomalyGraph({ data }: AnomalyGraphProps) {
             dataKey="score"
             stroke="hsl(var(--primary))"
             strokeWidth={2}
-            dot={{ r: 4, fill: 'hsl(var(--primary))' }}
+            dot={false}
             activeDot={{ r: 8 }}
           />
         </LineChart>
