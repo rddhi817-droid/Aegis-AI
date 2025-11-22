@@ -3,39 +3,56 @@
  * @fileOverview A simple chat flow.
  *
  * - chat - A function that handles the chat process.
- * - ChatInput - The input type for the chat function.
+ * - ChatHistory - The input type for the chat function.
  * - ChatOutput - The return type for the chat function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const ChatInputSchema = z.object({
-  prompt: z.string().describe("The user's message."),
+const MessageSchema = z.object({
+  role: z.enum(['user', 'model']),
+  content: z.string(),
 });
-export type ChatInput = z.infer<typeof ChatInputSchema>;
+
+const ChatHistorySchema = z.object({
+  history: z.array(MessageSchema).describe("The previous messages in the conversation."),
+  prompt: z.string().describe("The user's latest message."),
+});
+
+export type ChatHistory = z.infer<typeof ChatHistorySchema>;
+export type ChatMessage = z.infer<typeof MessageSchema>;
 
 const ChatOutputSchema = z.string().describe("The AI's response.");
 export type ChatOutput = z.infer<typeof ChatOutputSchema>;
 
-export async function chat(prompt: string): Promise<ChatOutput> {
-  return chatFlow({ prompt });
+export async function chat(input: ChatHistory): Promise<ChatOutput> {
+  return chatFlow(input);
 }
 
 const chatPrompt = ai.definePrompt({
   name: 'chatPrompt',
-  input: { schema: ChatInputSchema },
+  input: { schema: ChatHistorySchema },
   output: { schema: ChatOutputSchema },
-  prompt: `You are a helpful security assistant named Aegis AI. Please respond to the following prompt:
+  prompt: `You are a helpful security assistant named Aegis AI. Please continue the conversation.
 
-{{{prompt}}}`,
+{{#each history}}
+{{#if (eq role 'user')}}
+User: {{{content}}}
+{{/if}}
+{{#if (eq role 'model')}}
+Aegis AI: {{{content}}}
+{{/if}}
+{{/each}}
+
+User: {{{prompt}}}
+Aegis AI:`,
 });
-
 
 const chatFlow = ai.defineFlow(
   {
     name: 'chatFlow',
-    inputSchema: ChatInputSchema,
+    inputSchema: ChatHistorySchema,
     outputSchema: ChatOutputSchema,
   },
   async (input) => {

@@ -8,18 +8,14 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2, Send, User, Bot, Mic, MicOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-}
+import type { ChatMessage } from '@/ai/flows/chat-flow';
 
 // Check for SpeechRecognition API
 const SpeechRecognition =
   (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition));
 
 export default function Chat() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -84,14 +80,19 @@ export default function Chat() {
     const currentInput = voiceInput || input;
     if (!currentInput.trim()) return;
 
-    const userMessage: Message = { role: 'user', content: currentInput };
-    setMessages(prev => [...prev, userMessage]);
+    const userMessage: ChatMessage = { role: 'user', content: currentInput };
+    const newMessages: ChatMessage[] = [...messages, userMessage];
+    setMessages(newMessages);
     setInput('');
     setIsLoading(true);
 
     try {
-      const assistantResponse = await runChat(currentInput);
-      const assistantMessage: Message = { role: 'assistant', content: assistantResponse };
+      const assistantResponse = await runChat({
+        history: messages.map(m => ({role: m.role, content: m.content})), // Send previous messages
+        prompt: currentInput,
+      });
+
+      const assistantMessage: ChatMessage = { role: 'model', content: assistantResponse };
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
       console.error(error);
@@ -129,7 +130,7 @@ export default function Chat() {
                 message.role === 'user' ? 'justify-end' : 'justify-start'
               )}
             >
-              {message.role === 'assistant' && (
+              {message.role === 'model' && (
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary flex items-center justify-center">
                   <Bot className="w-5 h-5 text-primary-foreground" />
                 </div>
