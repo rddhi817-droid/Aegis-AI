@@ -30,25 +30,6 @@ export async function chat(input: ChatHistory): Promise<ChatOutput> {
   return chatFlow(input);
 }
 
-const chatPrompt = ai.definePrompt({
-  name: 'chatPrompt',
-  input: { schema: ChatHistorySchema },
-  output: { schema: ChatOutputSchema },
-  prompt: `You are a helpful security assistant named Aegis AI. Please continue the conversation.
-
-{{#each history}}
-{{#if (eq role 'user')}}
-User: {{{content}}}
-{{/if}}
-{{#if (eq role 'model')}}
-Aegis AI: {{{content}}}
-{{/if}}
-{{/each}}
-
-User: {{{prompt}}}
-Aegis AI:`,
-});
-
 const chatFlow = ai.defineFlow(
   {
     name: 'chatFlow',
@@ -56,7 +37,11 @@ const chatFlow = ai.defineFlow(
     outputSchema: ChatOutputSchema,
   },
   async (input) => {
-    const { output } = await chatPrompt(input);
+    const { output } = await ai.generate({
+      model: 'gemini-pro',
+      prompt: input.prompt,
+      history: input.history,
+    });
     return output!;
   }
 );
