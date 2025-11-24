@@ -14,12 +14,13 @@ import ThreatParticles from "@/components/aegis/ThreatParticles";
 import ThreatPrediction from "@/components/aegis/ThreatPrediction";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import type { AnomalyDataPoint, AttackType, Threat, DetectionMethod } from "@/lib/types";
+import type { AnomalyDataPoint, AttackType, Threat, DetectionMethod, Vulnerability } from "@/lib/types";
 import AuthGuard from "@/components/aegis/AuthGuard";
 import { useInterval } from "@/hooks/use-interval";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import LiveAttackMap from "@/components/aegis/LiveAttackMap";
 import VulnerabilityScan from "@/components/aegis/VulnerabilityScan";
+import NetworkSecurityScore from "@/components/aegis/NetworkSecurityScore";
 
 
 // Function to generate some initial "normal" data
@@ -53,6 +54,8 @@ function AegisAiDashboard() {
   const [threatHistory, setThreatHistory] = React.useState<Threat[]>([]);
   const [anomalyHistory, setAnomalyHistory] = React.useState<AnomalyDataPoint[]>(generateInitialData());
   const [currentInsight, setCurrentInsight] = React.useState<Threat | null>(null);
+  const [vulnerabilities, setVulnerabilities] = React.useState<Vulnerability[]>([]);
+
 
   const { toast } = useToast();
 
@@ -199,6 +202,15 @@ function AegisAiDashboard() {
           </div>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
              <div className="grid gap-4 lg:col-span-1">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Network Security Score</CardTitle>
+                    <CardDescription>AI-based evaluation of your network's security posture.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <NetworkSecurityScore threatHistory={threatHistory} vulnerabilities={vulnerabilities} />
+                  </CardContent>
+                </Card>
                <Card>
                  <CardHeader>
                    <CardTitle>Threat Prediction</CardTitle>
@@ -226,7 +238,7 @@ function AegisAiDashboard() {
                     <CardDescription>Simulated scan results for connected devices.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <VulnerabilityScan />
+                    <VulnerabilityScan onScanComplete={setVulnerabilities} />
                 </CardContent>
             </Card>
         </div>

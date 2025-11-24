@@ -1,3 +1,4 @@
+
 'use server';
 import { config } from 'dotenv';
 config();
@@ -5,3 +6,4 @@ config();
 import '@/ai/flows/explain-threat-classification.ts';
 import '@/ai/flows/generate-attack-simulation.ts';
 import '@/ai/flows/predict-threats.ts';
+import '@/ai/flows/evaluate-security-score.ts';

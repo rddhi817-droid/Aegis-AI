@@ -1,8 +1,10 @@
+
 'use server';
 
 import { generateAttackSimulation, GenerateAttackSimulationInput } from '@/ai/flows/generate-attack-simulation';
 import { explainThreatClassification, ExplainThreatClassificationInput } from '@/ai/flows/explain-threat-classification';
 import { predictThreats, PredictThreatsInput } from '@/ai/flows/predict-threats';
+import { evaluateSecurityScore, EvaluateSecurityScoreInput } from '@/ai/flows/evaluate-security-score';
 
 
 export async function runAttackSimulation(input: GenerateAttackSimulationInput) {
@@ -37,4 +39,14 @@ export async function getThreatPredictions(input: PredictThreatsInput) {
     console.error('Error in predictThreats:', error);
     throw new Error('Failed to get threat predictions.');
   }
+}
+
+export async function getNetworkSecurityScore(input: EvaluateSecurityScoreInput) {
+    try {
+        const result = await evaluateSecurityScore(input);
+        return result;
+    } catch (error) {
+        console.error('Error in evaluateSecurityScore:', error);
+        throw new Error('Failed to evaluate security score.');
+    }
 }
