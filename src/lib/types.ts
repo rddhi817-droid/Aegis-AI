@@ -37,7 +37,7 @@ export type RiskyApp = {
 export type Vulnerability = {
   id: string;
   deviceName: string;
-  vulnerability: 'Weak Password' | 'Outdated App' | 'Open Port' | 'Unsafe Permissions';
+  vulnerability: 'Weak Password' | 'Outdated App' | 'Open Port' | 'Unsafe Permissions' | 'Unencrypted Data';
   severity: 'Critical' | 'High' | 'Medium' | 'Low';
   details: string;
   recommendation: string;
