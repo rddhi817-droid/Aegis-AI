@@ -158,7 +158,7 @@ function AegisAiDashboard() {
         {showParticles && <ThreatParticles />}
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
              <Card className="lg:col-span-1">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle>Real-Time Monitoring</CardTitle>
@@ -177,7 +177,7 @@ function AegisAiDashboard() {
             <Card className="flex flex-col items-center justify-center p-6 lg:col-span-1">
               <ThreatMeter score={latestThreat.anomalyScore} />
             </Card>
-            <Card className="lg:col-span-2">
+            <Card className="lg:col-span-1">
                <StatusHeatmap threat={latestThreat} />
             </Card>
           </div>
