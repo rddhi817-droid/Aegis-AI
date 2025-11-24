@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 
 import type { AnomalyDataPoint } from "@/lib/types"
 
@@ -18,14 +18,10 @@ interface AnomalyGraphProps {
 }
 
 export default function AnomalyGraph({ data }: AnomalyGraphProps) {
-  const formattedData = data.map(item => ({
-    ...item,
-    time: format(new Date(item.time), "HH:mm:ss"),
-  }));
   return (
     <div className="h-[250px] w-full">
       <ResponsiveContainer>
-        <LineChart data={formattedData}>
+        <LineChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted))" />
           <XAxis
             dataKey="time"
@@ -34,6 +30,7 @@ export default function AnomalyGraph({ data }: AnomalyGraphProps) {
             tickLine={false}
             axisLine={false}
             interval="preserveStartEnd"
+            tickFormatter={(timeStr) => format(parseISO(timeStr), "HH:mm:ss")}
           />
           <YAxis
             stroke="hsl(var(--muted-foreground))"
@@ -47,7 +44,7 @@ export default function AnomalyGraph({ data }: AnomalyGraphProps) {
               backgroundColor: "hsl(var(--background))",
               borderColor: "hsl(var(--border))",
             }}
-             labelFormatter={(label) => format(new Date(label), "HH:mm:ss")}
+             labelFormatter={(label) => format(parseISO(label), "HH:mm:ss")}
           />
           <Line
             type="monotone"
