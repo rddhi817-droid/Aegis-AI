@@ -19,6 +19,7 @@ import AuthGuard from "@/components/aegis/AuthGuard";
 import { useInterval } from "@/hooks/use-interval";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import LiveAttackMap from "@/components/aegis/LiveAttackMap";
+import VulnerabilityScan from "@/components/aegis/VulnerabilityScan";
 
 
 // Function to generate some initial "normal" data
@@ -26,9 +27,9 @@ const generateInitialData = (): AnomalyDataPoint[] => {
   const data = [];
   const now = new Date();
   for (let i = 10; i >= 0; i--) {
-    const time = new Date(now.getTime() - i * 5000);
+    const time = new Date(now.getTime() - i * 5000).toISOString();
     data.push({
-      time: time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      time: time,
       score: Math.floor(Math.random() * 5) + 1, // Low scores for normal traffic
     });
   }
@@ -77,7 +78,8 @@ function AegisAiDashboard() {
       const newThreat = createThreatFromResult(result, attackType, detectionMethod);
 
       setThreatHistory(prev => [newThreat, ...prev].slice(0, 10));
-      setAnomalyHistory(prev => [...prev.slice(-9), { time: newThreat.timestamp, score: newThreat.anomalyScore }]);
+      const newAnomalyPoint = { time: new Date().toISOString(), score: newThreat.anomalyScore };
+      setAnomalyHistory(prev => [...prev.slice(-14), newAnomalyPoint]);
 
       toast({
         title: `${detectionMethod} Detection`,
@@ -100,7 +102,7 @@ function AegisAiDashboard() {
   const handleNormalEvent = () => {
     const now = new Date();
     const newPoint = {
-      time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      time: now.toISOString(),
       score: Math.floor(Math.random() * 5) + 1,
     };
     setAnomalyHistory(prev => [...prev.slice(-14), newPoint]);
@@ -137,14 +139,14 @@ function AegisAiDashboard() {
       id: new Date().toISOString(),
       type: attackType,
       anomalyScore: score,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      timestamp: new Date().toISOString(),
       trafficData: result.trafficPattern,
       detectionMethod,
       source: locations[Math.floor(Math.random() * locations.length)],
     };
   };
 
-  const latestThreat: Threat = threatHistory[0] ?? { type: 'Normal', anomalyScore: anomalyHistory[anomalyHistory.length-1]?.score ?? 5, trafficData: 'Normal traffic patterns observed.', detectionMethod: 'None', source: { name: 'N/A', x: 0, y: 0}};
+  const latestThreat: Threat = threatHistory[0] ?? { type: 'Normal', anomalyScore: anomalyHistory[anomalyHistory.length-1]?.score ?? 5, timestamp: new Date().toISOString(), trafficData: 'Normal traffic patterns observed.', detectionMethod: 'None', source: { name: 'N/A', x: 0, y: 0}};
 
   return (
     <>
@@ -195,8 +197,8 @@ function AegisAiDashboard() {
                 </CardContent>
             </Card>
           </div>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-             <div className="grid gap-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+             <div className="grid gap-4 lg:col-span-1">
                <Card>
                  <CardHeader>
                    <CardTitle>Threat Prediction</CardTitle>
@@ -207,7 +209,7 @@ function AegisAiDashboard() {
                  </CardContent>
                </Card>
              </div>
-             <Card>
+             <Card className="lg:col-span-2">
                <CardHeader>
                  <CardTitle>Threat History Log</CardTitle>
                  <CardDescription>Last 10 detected events. Click ✨ for AI insight.</CardDescription>
@@ -217,6 +219,17 @@ function AegisAiDashboard() {
                </CardContent>
              </Card>
           </div>
+          <div className="grid gap-4">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Device Vulnerability Scan</CardTitle>
+                    <CardDescription>Simulated scan results for connected devices.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <VulnerabilityScan />
+                </CardContent>
+            </Card>
+        </div>
         </main>
       </div>
       <AiInsightDialog threat={currentInsight} onOpenChange={() => setCurrentInsight(null)} />

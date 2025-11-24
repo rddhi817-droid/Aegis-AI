@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { format } from "date-fns";
 
 const ICONS: Record<AttackType, React.ElementType> = {
     'Normal': ShieldQuestion,
@@ -85,7 +86,7 @@ export default function ThreatHistory({ threats, onInsightClick }: ThreatHistory
                   <TableCell>
                     <DetectionMethodBadge method={threat.detectionMethod} />
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{threat.timestamp}</TableCell>
+                  <TableCell className="text-muted-foreground">{format(new Date(threat.timestamp), 'HH:mm:ss')}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" onClick={() => onInsightClick(threat)}>
                       <Sparkles className="h-4 w-4 text-primary" />

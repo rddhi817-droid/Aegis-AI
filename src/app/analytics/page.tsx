@@ -11,7 +11,7 @@ import type { Threat, AttackType, AnomalyDataPoint, Port, RiskyApp } from '@/lib
 import HourlyAttackChart from '@/components/aegis/HourlyAttackChart';
 import TopTargetedPorts from '@/components/aegis/TopTargetedPorts';
 import TopRiskyApps from '@/components/aegis/TopRiskyApps';
-import VulnerabilityScan from '@/components/aegis/VulnerabilityScan';
+
 
 // Function to generate some initial "normal" data
 const generateInitialData = (): AnomalyDataPoint[] => {
@@ -91,17 +91,6 @@ function AnalyticsDashboard() {
                 </CardHeader>
                 <CardContent>
                     <TopRiskyApps />
-                </CardContent>
-            </Card>
-        </div>
-        <div className="grid gap-4">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Device Vulnerability Scan</CardTitle>
-                    <CardDescription>Simulated scan results for connected devices.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <VulnerabilityScan />
                 </CardContent>
             </Card>
         </div>
