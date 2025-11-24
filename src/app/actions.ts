@@ -5,6 +5,7 @@ import { generateAttackSimulation, GenerateAttackSimulationInput } from '@/ai/fl
 import { explainThreatClassification, ExplainThreatClassificationInput } from '@/ai/flows/explain-threat-classification';
 import { predictThreats, PredictThreatsInput } from '@/ai/flows/predict-threats';
 import { evaluateSecurityScore, EvaluateSecurityScoreInput } from '@/ai/flows/evaluate-security-score';
+import { chatWithAegis, ChatWithAegisInput } from '@/ai/flows/chat-with-aegis';
 
 
 export async function runAttackSimulation(input: GenerateAttackSimulationInput) {
@@ -48,5 +49,15 @@ export async function getNetworkSecurityScore(input: EvaluateSecurityScoreInput)
     } catch (error) {
         console.error('Error in evaluateSecurityScore:', error);
         throw new Error('Failed to evaluate security score.');
+    }
+}
+
+export async function runChatWithAegis(input: ChatWithAegisInput) {
+    try {
+        const result = await chatWithAegis(input);
+        return result;
+    } catch (error) {
+        console.error('Error in chatWithAegis:', error);
+        throw new Error('Failed to get chat response.');
     }
 }

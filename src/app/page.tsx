@@ -21,6 +21,7 @@ import { ShieldCheck, Loader2 } from "lucide-react";
 import LiveAttackMap from "@/components/aegis/LiveAttackMap";
 import VulnerabilityScan from "@/components/aegis/VulnerabilityScan";
 import NetworkSecurityScore from "@/components/aegis/NetworkSecurityScore";
+import ChatAssistant from "@/components/aegis/ChatAssistant";
 
 
 // Function to generate some initial "normal" data
@@ -231,14 +232,23 @@ function AegisAiDashboard() {
                </CardContent>
              </Card>
           </div>
-          <div className="grid gap-4">
-            <Card>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
                 <CardHeader>
                     <CardTitle>Device Vulnerability Scan</CardTitle>
                     <CardDescription>Simulated scan results for connected devices.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <VulnerabilityScan onScanComplete={setVulnerabilities} />
+                </CardContent>
+            </Card>
+            <Card className="lg:col-span-1">
+                <CardHeader>
+                    <CardTitle>Chat with Aegis AI</CardTitle>
+                    <CardDescription>Your AI security assistant.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <ChatAssistant threatHistory={threatHistory} vulnerabilities={vulnerabilities} />
                 </CardContent>
             </Card>
         </div>
