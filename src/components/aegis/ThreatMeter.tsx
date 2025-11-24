@@ -21,14 +21,15 @@ export default function ThreatMeter({ score }: ThreatMeterProps) {
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-end gap-4">
-      <h3 className="text-sm font-medium uppercase tracking-wider text-muted-foreground">Threat Meter</h3>
-      <div className="relative h-48 w-24 rounded-t-lg bg-card-foreground/5 p-2">
-        <animated.div
-          className={`absolute bottom-0 left-0 right-0 rounded-t-md ${getBarColor(score)}`}
-          style={{ height }}
-        />
-        <div className="relative h-full">
-          <animated.div className="absolute bottom-0 w-full text-center text-4xl font-bold text-background mix-blend-plus-lighter [text-shadow:_0_1px_2px_rgb(0_0_0_/_0.5)]">
+      <div className="relative h-24 w-24 rounded-full border-4 border-muted flex items-center justify-center">
+        <div className="absolute inset-0 overflow-hidden rounded-full">
+            <animated.div
+            className={`absolute bottom-0 left-0 right-0 ${getBarColor(score)}`}
+            style={{ height }}
+            />
+        </div>
+        <div className="relative h-full w-full flex items-center justify-center">
+          <animated.div className="text-4xl font-bold text-foreground">
             {number.to(n => n.toFixed(0))}
           </animated.div>
         </div>

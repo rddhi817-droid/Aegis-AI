@@ -160,27 +160,39 @@ function AegisAiDashboard() {
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-             <Card className="lg:col-span-1">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle>Real-Time Monitoring</CardTitle>
-                {isSimulating ? (
-                   <Loader2 className="h-5 w-5 text-primary animate-spin" />
-                ) : (
-                   <ShieldCheck className="h-5 w-5 text-green-500" />
-                )}
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  Aegis AI is using a hybrid model for threat detection.
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="lg:col-span-1">
-               <StatusHeatmap threat={latestThreat} />
-            </Card>
-            <Card className="lg:col-span-2">
-              <DarkWebMonitor />
-            </Card>
+            <div className="grid lg:col-span-2 gap-4">
+                <Card className="lg:col-span-1">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle>Real-Time Monitoring</CardTitle>
+                        {isSimulating ? (
+                        <Loader2 className="h-5 w-5 text-primary animate-spin" />
+                        ) : (
+                        <ShieldCheck className="h-5 w-5 text-green-500" />
+                        )}
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-sm text-muted-foreground">
+                        Aegis AI is using a hybrid model for threat detection.
+                        </p>
+                    </CardContent>
+                </Card>
+                <Card className="lg:col-span-1">
+                    <StatusHeatmap threat={latestThreat} />
+                </Card>
+            </div>
+            <div className="grid lg:col-span-2 gap-4">
+                 <Card className="lg:col-span-1">
+                    <DarkWebMonitor />
+                </Card>
+                <Card className="lg:col-span-1">
+                    <CardHeader>
+                        <CardTitle>Threat Meter</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <ThreatMeter score={latestThreat.anomalyScore} />
+                    </CardContent>
+                </Card>
+            </div>
           </div>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
             <Card className="lg:col-span-1 xl:col-span-2">
