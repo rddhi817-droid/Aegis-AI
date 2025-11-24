@@ -21,3 +21,24 @@ export type AnomalyDataPoint = {
 };
 
 export type Status = 'Normal' | 'Suspicious' | 'Intrusion';
+
+export type Port = {
+  port: number;
+  service: string;
+  count: number;
+};
+
+export type RiskyApp = {
+  name: string;
+  risk: number;
+  category: string;
+};
+
+export type Vulnerability = {
+  id: string;
+  deviceName: string;
+  vulnerability: 'Weak Password' | 'Outdated App' | 'Open Port' | 'Unsafe Permissions';
+  severity: 'Critical' | 'High' | 'Medium' | 'Low';
+  details: string;
+  recommendation: string;
+};
