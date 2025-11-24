@@ -17,11 +17,12 @@ import { useToast } from "@/hooks/use-toast";
 import type { AnomalyDataPoint, AttackType, Threat, DetectionMethod, Vulnerability } from "@/lib/types";
 import AuthGuard from "@/components/aegis/AuthGuard";
 import { useInterval } from "@/hooks/use-interval";
-import { ShieldCheck, Loader2 } from "lucide-react";
+import { ShieldCheck, Loader2, EyeOff, ShieldAlert } from "lucide-react";
 import LiveAttackMap from "@/components/aegis/LiveAttackMap";
 import VulnerabilityScan from "@/components/aegis/VulnerabilityScan";
 import NetworkSecurityScore from "@/components/aegis/NetworkSecurityScore";
 import ChatAssistant from "@/components/aegis/ChatAssistant";
+import DarkWebMonitor from "@/components/aegis/DarkWebMonitor";
 
 
 // Function to generate some initial "normal" data
@@ -170,15 +171,15 @@ function AegisAiDashboard() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Aegis AI is using a hybrid model: signature-based rules for known threats and AI anomaly detection for novel attacks.
+                  Aegis AI is using a hybrid model for threat detection.
                 </p>
               </CardContent>
             </Card>
-            <Card className="flex flex-col items-center justify-center p-6 lg:col-span-1">
-              <ThreatMeter score={latestThreat.anomalyScore} />
+            <Card className="lg:col-span-1">
+               <StatusHeatmap threat={latestThreat} />
             </Card>
             <Card className="lg:col-span-2">
-               <StatusHeatmap threat={latestThreat} />
+              <DarkWebMonitor />
             </Card>
           </div>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
